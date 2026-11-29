@@ -4,5 +4,5 @@
 - [x] Run existing checks and verify the badge preview after the palette update.
 - [x] Make the D-Day scanner installable from a phone home screen with an event picker.
 - [ ] Add offline check-in queuing and safe automatic synchronization when connectivity returns.
-- [ ] Package the scanner as a native mobile app for the selected phone platforms.
+- [ ] Package the scanner as a native Android app.
 - [ ] Publish the scanner so door staff can open it at a shareable live URL.
