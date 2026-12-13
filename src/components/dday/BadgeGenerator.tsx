@@ -279,9 +279,9 @@ function BeautifulBadge({
       <div style={{ textAlign: "center", padding: "2px 12px 10px" }}>
         <h2
           style={{
-            fontSize: 30,
+            fontSize: Math.max(14, Math.min(30, Math.round(width * 0.075))),
             fontWeight: 900,
-            letterSpacing: 5,
+            letterSpacing: 0,
             margin: 0,
             color: "hsl(var(--badge-white))",
           }}

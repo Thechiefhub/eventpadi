@@ -100,7 +100,7 @@ export default function AttendeeUpload({ eventId, attendees, onUploaded }: Props
         role: mapping.role ? String(row[mapping.role] || "").trim() || "attendee" : "attendee",
         ticket_id: existingTicket || generateTicketId(),
         admits: isNaN(admitsRaw) || admitsRaw < 1 ? 1 : admitsRaw,
-        seat_number: normalizeSeatNumber(mapping.seat_number ? String(row[mapping.seat_number] || "") : ""),
+        seat_number: normalizeSeatNumber(mapping.seat_number ? String(row[mapping.seat_number] ?? "") : ""),
       };
     }).filter((r) => r.name.length > 0);
 
