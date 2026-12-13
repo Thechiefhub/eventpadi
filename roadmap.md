@@ -6,3 +6,4 @@
 - [ ] Add offline check-in queuing and safe automatic synchronization when connectivity returns.
 - [ ] Package the scanner as a native Android app.
 - [ ] Publish the scanner so door staff can open it at a shareable live URL.
+- [ ] Add manual attendee seat assignments to badge editing, attendee entry, badge output, and verified scan results; test persistence and unchanged QR identity.

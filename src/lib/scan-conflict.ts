@@ -12,6 +12,7 @@ export type ScanResult = {
     name?: string;
     role?: string;
     admits?: number;
+    seat_number?: string | null;
     ticket_id?: string;
     email?: string;
     phone?: string;

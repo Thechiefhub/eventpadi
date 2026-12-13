@@ -19,6 +19,7 @@ export interface Attendee {
   admits: number;
   certificate_sent_at: string | null;
   check_in_notes?: string | null;
+  seat_number?: string | null;
   created_at: string;
   updated_at: string;
 }

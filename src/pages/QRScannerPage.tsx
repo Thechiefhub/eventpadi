@@ -348,6 +348,7 @@ export default function QRScannerPage() {
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <Badge variant="secondary" className="text-sm">{(result.attendee.role || "General").toUpperCase()}</Badge>
                     <Badge className="gradient-sunset text-primary-foreground text-sm">Admits {result.attendee.admits}</Badge>
+                    {result.attendee.seat_number && <Badge variant="outline" className="text-sm break-all">Seat {result.attendee.seat_number}</Badge>}
                     <Badge variant="outline" className="text-sm">{result.attendee.ticket_id}</Badge>
                   </div>
                   {(result.attendee.email || result.attendee.phone) && (
@@ -453,6 +454,7 @@ export default function QRScannerPage() {
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                   <Badge variant="secondary">{(conflict.attendee.role || "General").toUpperCase()}</Badge>
                   <Badge className="gradient-sunset text-primary-foreground">Admits {conflict.attendee.admits}</Badge>
+                  {conflict.attendee.seat_number && <Badge variant="outline" className="break-all">Seat {conflict.attendee.seat_number}</Badge>}
                   <Badge variant="outline">{conflict.attendee.ticket_id}</Badge>
                 </div>
                 {conflict.status === "already" && conflict.checkedInAt && (

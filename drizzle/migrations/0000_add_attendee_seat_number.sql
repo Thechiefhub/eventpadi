@@ -1,0 +1,2 @@
+ALTER TABLE public.attendees ADD COLUMN IF NOT EXISTS seat_number text;
+COMMENT ON COLUMN public.attendees.seat_number IS 'Optional organiser-assigned seat label displayed on badges and verified scanner results.';

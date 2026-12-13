@@ -30,10 +30,12 @@ export type Database = {
           name: string
           phone: string | null
           role: string | null
+          seat_number: string | null
           ticket_id: string | null
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admits?: number
           certificate_sent_at?: string | null
@@ -49,6 +51,7 @@ export type Database = {
           name: string
           phone?: string | null
           role?: string | null
+          seat_number?: string | null
           ticket_id?: string | null
           updated_at?: string
           user_id: string
@@ -68,6 +71,7 @@ export type Database = {
           name?: string
           phone?: string | null
           role?: string | null
+          seat_number?: string | null
           ticket_id?: string | null
           updated_at?: string
           user_id?: string
@@ -98,6 +102,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           attendee_id: string
@@ -142,6 +147,7 @@ export type Database = {
           new_note: string | null
           previous_note: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           attendee_id: string
@@ -186,6 +192,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -232,6 +239,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content?: string | null
           created_at?: string
@@ -278,6 +286,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           contact_email?: string | null
           contact_phone?: string | null
@@ -332,6 +341,7 @@ export type Database = {
           vvip_enabled: boolean
           vvip_price: number | null
         }
+        ComputedFields: never
         Insert: {
           capacity?: number | null
           created_at?: string
@@ -402,6 +412,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admits?: number
           amount?: number | null
@@ -452,6 +463,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_id: string
@@ -504,6 +516,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           country?: string | null
@@ -545,6 +558,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -578,6 +592,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           chosen?: boolean | null
@@ -627,6 +642,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_id?: string | null
@@ -670,6 +686,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -718,6 +735,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           contacted_at?: string | null
           created_at?: string
@@ -769,6 +787,7 @@ export type Database = {
           sponsor_type: string | null
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           added_by?: string | null
           contact_info?: string | null

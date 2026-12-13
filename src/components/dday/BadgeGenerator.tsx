@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Attendee } from "@/hooks/useAttendees";
 import { buildQrPayload } from "@/lib/ticket";
+import { normalizeSeatNumber } from "@/lib/seat-number";
 import { useAuth } from "@/contexts/AuthContext";
 
 interface Props {
@@ -319,6 +320,11 @@ function BeautifulBadge({
           <span style={{ display: "inline-block", background: "hsl(var(--badge-black))", color: "hsl(var(--badge-white))", fontSize: 11, padding: "3px 10px", borderRadius: 99, fontWeight: 700 }}>
             Admit {a.admits || 1}
           </span>
+          {normalizeSeatNumber(a.seat_number) && (
+            <span style={{ display: "inline-block", maxWidth: "100%", overflowWrap: "anywhere", background: "hsl(var(--badge-paper))", color: "hsl(var(--badge-black))", border: "1px solid hsl(var(--badge-black))", fontSize: 11, padding: "3px 10px", borderRadius: 8, fontWeight: 800 }}>
+              Seat {normalizeSeatNumber(a.seat_number)}
+            </span>
+          )}
         </div>
       </div>
     </div>
@@ -337,7 +343,7 @@ export default function BadgeGenerator({ eventId, attendees, eventName, onGenera
   const [downloading, setDownloading] = useState(false);
   const [bulkProgress, setBulkProgress] = useState<{ current: number; total: number } | null>(null);
   const [editing, setEditing] = useState<Attendee | null>(null);
-  const [editForm, setEditForm] = useState({ name: "", role: "", admits: "1", email: "", phone: "" });
+  const [editForm, setEditForm] = useState({ name: "", role: "", admits: "1", email: "", phone: "", seat_number: "" });
   const [savingEdit, setSavingEdit] = useState(false);
 
   // Organiser logo (per-event, persisted on events.organizer_logo_url)
@@ -821,6 +827,7 @@ export default function BadgeGenerator({ eventId, attendees, eventName, onGenera
       admits: String(a.admits || 1),
       email: a.email || "",
       phone: a.phone || "",
+      seat_number: a.seat_number || "",
     });
   };
 
@@ -838,6 +845,7 @@ export default function BadgeGenerator({ eventId, attendees, eventName, onGenera
         admits: isNaN(admitsVal) || admitsVal < 1 ? 1 : admitsVal,
         email: editForm.email.trim() || null,
         phone: editForm.phone.trim() || null,
+        seat_number: normalizeSeatNumber(editForm.seat_number),
       })
       .eq("id", editing.id);
     if (error) {
@@ -846,7 +854,7 @@ export default function BadgeGenerator({ eventId, attendees, eventName, onGenera
       toast.success("Attendee updated — QR code unchanged");
       // If the edited attendee is currently selected in preview, refresh local view
       if (selectedAttendee?.id === editing.id) {
-        setSelectedAttendee({ ...selectedAttendee, name: editForm.name.trim(), role: editForm.role.trim() || "attendee", admits: isNaN(admitsVal) || admitsVal < 1 ? 1 : admitsVal, email: editForm.email.trim() || null, phone: editForm.phone.trim() || null });
+        setSelectedAttendee({ ...selectedAttendee, name: editForm.name.trim(), role: editForm.role.trim() || "attendee", admits: isNaN(admitsVal) || admitsVal < 1 ? 1 : admitsVal, email: editForm.email.trim() || null, phone: editForm.phone.trim() || null, seat_number: normalizeSeatNumber(editForm.seat_number) });
       }
       setEditing(null);
     }
@@ -858,7 +866,7 @@ export default function BadgeGenerator({ eventId, attendees, eventName, onGenera
   const filtered = search.trim()
     ? attendees.filter((a) => {
         const q = search.toLowerCase();
-        return a.name.toLowerCase().includes(q) || a.email?.toLowerCase().includes(q) || a.phone?.includes(q) || a.ticket_id?.toLowerCase().includes(q);
+        return a.name.toLowerCase().includes(q) || a.email?.toLowerCase().includes(q) || a.phone?.includes(q) || a.ticket_id?.toLowerCase().includes(q) || a.seat_number?.toLowerCase().includes(q);
       })
     : attendees;
 
@@ -1107,7 +1115,7 @@ export default function BadgeGenerator({ eventId, attendees, eventName, onGenera
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
-          placeholder="Search attendee by name, email, phone, or ticket ID…"
+          placeholder="Search by name, email, phone, ticket ID, or seat…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="pl-9 pr-9"
@@ -1238,6 +1246,10 @@ export default function BadgeGenerator({ eventId, attendees, eventName, onGenera
                   <Label className="text-sm">Phone</Label>
                   <Input value={editForm.phone} onChange={(e) => setEditForm((p) => ({ ...p, phone: e.target.value }))} />
                 </div>
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="badge-seat-number" className="text-sm">Seat number (optional)</Label>
+                <Input id="badge-seat-number" placeholder="e.g. 24, A-12, or A-12, A-13" value={editForm.seat_number} onChange={(e) => setEditForm((p) => ({ ...p, seat_number: e.target.value }))} />
               </div>
               <div className="flex gap-2 pt-1">
                 <Button variant="outline" className="flex-1" onClick={() => setEditing(null)}>Cancel</Button>

@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import type { Attendee } from "@/hooks/useAttendees";
+import { normalizeSeatNumber } from "@/lib/seat-number";
 import * as XLSX from "xlsx";
 
 interface Props {
@@ -25,6 +26,7 @@ type FieldMapping = {
   role: string;
   ticket_id: string;
   admits: string;
+  seat_number: string;
 };
 
 export default function AttendeeUpload({ eventId, attendees, onUploaded }: Props) {
@@ -32,7 +34,7 @@ export default function AttendeeUpload({ eventId, attendees, onUploaded }: Props
   const [step, setStep] = useState<"upload" | "map" | "preview">("upload");
   const [rawData, setRawData] = useState<Record<string, string>[]>([]);
   const [columns, setColumns] = useState<string[]>([]);
-  const [mapping, setMapping] = useState<FieldMapping>({ name: "", email: "", phone: "", role: "", ticket_id: "", admits: "" });
+  const [mapping, setMapping] = useState<FieldMapping>({ name: "", email: "", phone: "", role: "", ticket_id: "", admits: "", seat_number: "" });
   const [uploading, setUploading] = useState(false);
 
   const handleFile = useCallback((file: File) => {
@@ -48,10 +50,11 @@ export default function AttendeeUpload({ eventId, attendees, onUploaded }: Props
         const cols = Object.keys(json[0]);
         setColumns(cols);
         // Auto-map common column names
-        const autoMap: FieldMapping = { name: "", email: "", phone: "", role: "", ticket_id: "", admits: "" };
+        const autoMap: FieldMapping = { name: "", email: "", phone: "", role: "", ticket_id: "", admits: "", seat_number: "" };
         for (const col of cols) {
           const lc = col.toLowerCase();
-          if (lc.includes("name") && !autoMap.name) autoMap.name = col;
+          if (lc.includes("seat") && !autoMap.seat_number) autoMap.seat_number = col;
+          else if (lc.includes("name") && !autoMap.name) autoMap.name = col;
           else if (lc.includes("email") && !autoMap.email) autoMap.email = col;
           else if ((lc.includes("phone") || lc.includes("mobile") || lc.includes("whatsapp")) && !autoMap.phone) autoMap.phone = col;
           else if (lc.includes("role") || lc.includes("type") || lc.includes("category")) { if (!autoMap.role) autoMap.role = col; }
@@ -97,6 +100,7 @@ export default function AttendeeUpload({ eventId, attendees, onUploaded }: Props
         role: mapping.role ? String(row[mapping.role] || "").trim() || "attendee" : "attendee",
         ticket_id: existingTicket || generateTicketId(),
         admits: isNaN(admitsRaw) || admitsRaw < 1 ? 1 : admitsRaw,
+        seat_number: normalizeSeatNumber(mapping.seat_number ? String(row[mapping.seat_number] || "") : ""),
       };
     }).filter((r) => r.name.length > 0);
 
@@ -124,6 +128,7 @@ export default function AttendeeUpload({ eventId, attendees, onUploaded }: Props
         Email: a.email || "",
         Phone: a.phone || "",
         Role: a.role || "",
+        "Seat Number": a.seat_number || "",
         "Checked In At": a.checked_in_at || "",
       }))
     );
@@ -140,11 +145,12 @@ export default function AttendeeUpload({ eventId, attendees, onUploaded }: Props
     { key: "role", label: "Role" },
     { key: "ticket_id", label: "Ticket / QR ID" },
     { key: "admits", label: "Admit(s)" },
+    { key: "seat_number", label: "Seat number" },
   ];
 
   // Manual add attendee state
   const [showManualForm, setShowManualForm] = useState(false);
-  const [manualForm, setManualForm] = useState({ name: "", email: "", phone: "", role: "", admits: "1" });
+  const [manualForm, setManualForm] = useState({ name: "", email: "", phone: "", role: "", admits: "1", seat_number: "" });
   const [addingManual, setAddingManual] = useState(false);
 
   const handleManualAdd = async () => {
@@ -161,12 +167,13 @@ export default function AttendeeUpload({ eventId, attendees, onUploaded }: Props
       role: manualForm.role.trim() || "attendee",
       ticket_id: generateTicketId(),
       admits: isNaN(admitsVal) || admitsVal < 1 ? 1 : admitsVal,
+      seat_number: normalizeSeatNumber(manualForm.seat_number),
     });
     if (error) {
       toast.error(`Failed to add attendee: ${error.message}`);
     } else {
       toast.success(`${manualForm.name.trim()} added!`);
-      setManualForm({ name: "", email: "", phone: "", role: "", admits: "1" });
+      setManualForm({ name: "", email: "", phone: "", role: "", admits: "1", seat_number: "" });
       setShowManualForm(false);
       onUploaded();
     }
@@ -245,6 +252,10 @@ export default function AttendeeUpload({ eventId, attendees, onUploaded }: Props
                     <Input type="number" min="1" placeholder="1" value={manualForm.admits} onChange={(e) => setManualForm((p) => ({ ...p, admits: e.target.value }))} />
                   </div>
                 </div>
+                <div className="space-y-1">
+                  <Label htmlFor="walk-in-seat-number" className="text-sm">Seat number (optional)</Label>
+                  <Input id="walk-in-seat-number" placeholder="e.g. 24, A-12, or A-12, A-13" value={manualForm.seat_number} onChange={(e) => setManualForm((p) => ({ ...p, seat_number: e.target.value }))} />
+                </div>
                 <div className="flex gap-2 pt-1">
                   <Button variant="outline" onClick={() => setShowManualForm(false)}>Cancel</Button>
                   <Button onClick={handleManualAdd} disabled={addingManual || !manualForm.name.trim()} className="gradient-sunset text-primary-foreground">
@@ -282,7 +293,7 @@ export default function AttendeeUpload({ eventId, attendees, onUploaded }: Props
                 </Label>
                 <Select
                   value={mapping[f.key]}
-                  onValueChange={(v) => setMapping((prev) => ({ ...prev, [f.key]: v }))}
+                  onValueChange={(v) => setMapping((prev) => ({ ...prev, [f.key]: v === "__none__" ? "" : v }))}
                 >
                   <SelectTrigger><SelectValue placeholder="Select column" /></SelectTrigger>
                   <SelectContent>
